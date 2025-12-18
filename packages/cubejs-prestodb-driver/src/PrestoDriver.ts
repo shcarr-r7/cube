@@ -52,6 +52,7 @@ export type PrestoDriverConfiguration = PrestoDriverExportBucket & {
   ssl?: string | TLSConnectionOptions;
   dataSource?: string;
   queryTimeout?: number;
+  perQueryAuth?: boolean;
 };
 
 const SUPPORTED_BUCKET_TYPES = ['gcs', 's3'];
@@ -143,11 +144,11 @@ export class PrestoDriver extends BaseDriver implements DriverInterface {
 
   protected async testConnectionViaSelect() {
     const query = SqlString.format('SELECT 1', []);
-    await this.queryPromised(query, false);
+    await this.queryPromised(query, false, {});
   }
 
-  public query(query: string, values: unknown[]): Promise<any[]> {
-    return <Promise<any[]>> this.queryPromised(this.prepareQueryWithParams(query, values), false);
+  public query(query: string, values: unknown[], options?: any): Promise<any[]> {
+    return <Promise<any[]>> this.queryPromised(this.prepareQueryWithParams(query, values), false, options);
   }
 
   public prepareQueryWithParams(query: string, values: unknown[]) {
@@ -156,7 +157,9 @@ export class PrestoDriver extends BaseDriver implements DriverInterface {
     } : value)));
   }
 
-  public queryPromised(query: string, streaming: boolean): Promise<any[] | StreamTableData> {
+
+  public queryPromised(query: string, streaming: boolean, options?: any): Promise<any[] | StreamTableData> {
+    const authorizationToken = options?.authToken
     const toError = (error: any) => new Error(error.error ? `${error.message}\n${error.error}` : error.message);
     if (streaming) {
       const rowStream = new Transform({
@@ -173,6 +176,7 @@ export class PrestoDriver extends BaseDriver implements DriverInterface {
           query,
           schema: this.config.schema || 'default',
           session: this.config.queryTimeout ? `query_max_run_time=${this.config.queryTimeout}s` : undefined,
+          ...((authorizationToken && this.config.perQueryAuth) ? { authorization: `Bearer ${authorizationToken}` } : {}),
           columns: (error: any, columns: TableStructure) => {
             resolve({
               rowStream,
@@ -200,6 +204,7 @@ export class PrestoDriver extends BaseDriver implements DriverInterface {
         this.client.execute({
           query,
           schema: this.config.schema || 'default',
+          ...((authorizationToken && this.config.perQueryAuth) ? { authorization: `Bearer ${authorizationToken}` } : {}),
           data: (error: any, data: any[], columns: TableStructure) => {
             const normalData = this.normalizeResultOverColumns(data, columns);
             fullData = concat(normalData, fullData);
@@ -280,10 +285,10 @@ export class PrestoDriver extends BaseDriver implements DriverInterface {
     return map(arrayToObject, data || []);
   }
 
-  public stream(query: string, values: unknown[], _options: StreamOptions): Promise<StreamTableData> {
+  public stream(query: string, values: unknown[], options: StreamOptions): Promise<StreamTableData> {
     const queryWithParams = this.prepareQueryWithParams(query, values);
 
-    return <Promise<StreamTableData>> this.queryPromised(queryWithParams, true);
+    return <Promise<StreamTableData>> this.queryPromised(queryWithParams, true, options);
   }
 
   public capabilities(): DriverCapabilities {

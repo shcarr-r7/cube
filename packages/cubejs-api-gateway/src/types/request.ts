@@ -24,6 +24,7 @@ interface RequestContext {
   appName?: string,
   protocol?: string,
   apiType?: string,
+  authToken?: string,
 }
 
 /**
@@ -53,6 +54,8 @@ interface Request extends ExpressRequest {
    * @todo Maybe we can add type limitations?
    */
   securityContext?: any,
+
+  authToken?: string,
 
   requestStarted?: Date,
 

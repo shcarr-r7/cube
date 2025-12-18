@@ -41,6 +41,7 @@ export type CacheQueryResultOptions = {
   persistent?: boolean,
   primaryQuery?: boolean,
   renewCycle?: boolean,
+  authToken?: string,
 };
 
 type QueryOptions = {
@@ -61,6 +62,7 @@ export type LoadRefreshKeyOptions = {
   requestId?: string;
   skipRefreshKeyWaitForRenew?: boolean;
   dataSource: string
+  authToken?: string,
 };
 
 export type Query = {
@@ -97,6 +99,7 @@ export type QueryBody = {
   preAggregationsLoadCacheByDataSource?: {
     [key: string]: any;
   };
+  authToken?: string;
   [key: string]: any;
 };
 
@@ -264,6 +267,7 @@ export class QueryCache {
             useCsvQuery: queryBody.useCsvQuery,
             lambdaTypes: queryBody.lambdaTypes,
             aliasNameToMember: queryBody.aliasNameToMember,
+            authToken: queryBody.authToken,
           }
         );
       } else {
@@ -278,6 +282,7 @@ export class QueryCache {
               dataSource: queryBody.dataSource,
               persistent: queryBody.persistent,
               inlineTables,
+              authToken: queryBody.authToken,
             }
           ),
         };
@@ -300,6 +305,7 @@ export class QueryCache {
           requestId: queryBody.requestId,
           dataSource: queryBody.dataSource,
           persistent: queryBody.persistent,
+          authToken: queryBody.authToken,
         }
       );
     }
@@ -318,6 +324,7 @@ export class QueryCache {
           requestId: queryBody.requestId,
           dataSource: queryBody.dataSource,
           persistent: queryBody.persistent,
+          authToken: queryBody.authToken,
           skipRefreshKeyWaitForRenew: true,
         }
       );
@@ -334,6 +341,7 @@ export class QueryCache {
           requestId: queryBody.requestId,
           dataSource: queryBody.dataSource,
           persistent: queryBody.persistent,
+          authToken: queryBody.authToken,
         }
       );
 
@@ -354,6 +362,7 @@ export class QueryCache {
         requestId: queryBody.requestId,
         dataSource: queryBody.dataSource,
         persistent: queryBody.persistent,
+        authToken: queryBody.authToken,
       }
     );
 
@@ -370,6 +379,7 @@ export class QueryCache {
           requestId: queryBody.requestId,
           dataSource: queryBody.dataSource,
           persistent: queryBody.persistent,
+          authToken: queryBody.authToken,
         }
       );
     }
@@ -451,6 +461,7 @@ export class QueryCache {
       lambdaTypes,
       persistent,
       aliasNameToMember,
+      authToken,
     }: {
       cacheKey: CacheKey,
       dataSource: string,
@@ -463,6 +474,7 @@ export class QueryCache {
       lambdaTypes?: TableStructure,
       persistent?: boolean,
       aliasNameToMember?: { [alias: string]: string },
+      authToken?: string,
     }
   ) {
     const queue = external
@@ -477,6 +489,7 @@ export class QueryCache {
       inlineTables,
       useCsvQuery,
       lambdaTypes,
+      authToken,
     };
 
     const opt = {
@@ -743,6 +756,7 @@ export class QueryCache {
       external?: boolean,
       dataSource: string,
       persistent?: boolean,
+      authToken?: string,
     }
   ) {
     this.renewQuery(
@@ -782,6 +796,7 @@ export class QueryCache {
       lambdaTypes?: TableStructure,
       persistent?: boolean,
       renewCycle?: boolean,
+      authToken?: string,
     }
   ) {
     options = options || { dataSource: 'default' };
@@ -819,6 +834,7 @@ export class QueryCache {
               persistent: options.persistent,
               primaryQuery: true,
               renewCycle: options.renewCycle,
+              authToken: options.authToken,
             }
           ),
           refreshKeyValues: cacheKeyQueryResults,
@@ -865,6 +881,7 @@ export class QueryCache {
         dataSource: options.dataSource,
         useInMemory: true,
         external: queryOptions?.external,
+        authToken: options.authToken,
       },
     );
   }
@@ -898,6 +915,7 @@ export class QueryCache {
         dataSource: options.dataSource,
         useCsvQuery: options.useCsvQuery,
         lambdaTypes: options.lambdaTypes,
+        authToken: options.authToken,
       }).then(res => {
         const result = {
           time: (new Date()).getTime(),
