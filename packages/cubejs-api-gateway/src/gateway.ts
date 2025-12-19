@@ -1699,6 +1699,7 @@ class ApiGateway {
       requestId: context.requestId,
       context,
       persistent: false,
+      authToken: context.authToken,
     }];
     if (normalizedQuery.total) {
       const normalizedTotal = structuredClone(normalizedQuery);
@@ -1720,7 +1721,8 @@ class ApiGateway {
         values: totalQuery.sql[1],
         cacheMode: normalizedTotal.cacheMode,
         requestId: context.requestId,
-        context
+        context,
+        authToken: context.authToken,
       });
     }
     const [response, total] = await Promise.all(
@@ -1843,6 +1845,7 @@ class ApiGateway {
         context,
         persistent: true,
         forceNoCache: true,
+        authToken: context.authToken,
       };
       const _stream = {
         originalQuery: query,
@@ -2056,6 +2059,7 @@ class ApiGateway {
           ...sqlQueries[0],
           // TODO Can we just pass through data? Ensure hidden members can't be queried
           aliasNameToMember: null,
+          authToken: context.authToken,
         };
 
         if (request.streaming) {
@@ -2223,6 +2227,7 @@ class ApiGateway {
       authInfo: securityContext,
       signedWithPlaygroundAuthSecret: Boolean(req.signedWithPlaygroundAuthSecret),
       requestId,
+      authToken: req.authToken,
       ...extensions,
     };
   }
@@ -2554,6 +2559,7 @@ class ApiGateway {
 
     try {
       await checkAuthFn(req, token);
+      req.authToken = token;
       if (next) {
         next();
       }
